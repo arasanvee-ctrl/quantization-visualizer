@@ -1,0 +1,48 @@
+name: Build and Deploy Dioxus Web App
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      RUSTFLAGS: '--cfg getrandom_backend="wasm_js"'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust & wasm32 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install Dioxus CLI
+        uses: baptiste0928/cargo-install@v3
+        with:
+          crate: dioxus-cli
+          version: 0.6.3
+
+      - name: Bundle Dioxus Web App
+        run: dx bundle --platform web --release
+
+      - name: Prepare GitHub Pages artifact
+        run: |
+          mkdir -p dist
+          cp -r target/dx/quantization-visualizer/release/web/public/* dist/
+          cp dist/index.html dist/404.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
