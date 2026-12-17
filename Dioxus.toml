@@ -1,0 +1,6 @@
+[application]
+name = "quantization-visualizer"
+
+[web.app]
+title = "Quantization Visualizer"
+base_path = "quantization-visualizer"
